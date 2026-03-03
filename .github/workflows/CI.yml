@@ -16,43 +16,24 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up Python 3.9
+      - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
-          python-version: 3.9
+          python-version: '3.10'
 
-      - name: Setup UV
-        uses: astral-sh/setup-uv@v5
-        with:
-          version: "latest"
-
-      - name: Install dependencies
-        run: |
-          uv pip install --system black==24.* flake8==7.* flake8-pyproject==1.* isort==5.*
-
-      - name: Check code format with Black
-        run: |
-          black --check ctc_forced_aligner/*.py
-
-      - name: Check imports order with isort
-        run: |
-          isort --check-only ctc_forced_aligner/*.py
-
-      - name: Check code style with Flake8
-        run: |
-          flake8 ctc_forced_aligner/*.py
+      - uses: pre-commit/action@v3.0.1
 
   build-python-wheels:
     needs: [check-python-style]
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-20.04, windows-2019, macos-14]
+        os: [ubuntu-22.04, windows-2022, macos-14]
         arch: [auto64]
         include:
-        - os: ubuntu-20.04
+        - os: ubuntu-22.04
           arch: aarch64
-        - os: windows-2019
+        - os: windows-2022
           arch: ARM64
 
     steps:
@@ -93,8 +74,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
-        os: [ubuntu-20.04, windows-2019, macos-14]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        os: [ubuntu-22.04, macos-14]
         arch: [auto64]
 
     steps:
