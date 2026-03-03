@@ -226,6 +226,7 @@ def postprocess_results(
     stride: float,
     scores: np.ndarray,
     merge_threshold: float = 0.0,
+    audio_duration_sec=None,
 ):
     results = []
 
@@ -239,6 +240,10 @@ def postprocess_results(
         audio_start_sec = seg_start_idx * (stride) / 1000
         audio_end_sec = seg_end_idx * (stride) / 1000
         score = scores[seg_start_idx:seg_end_idx].sum()
+        if audio_duration_sec is not None:
+            audio_start_sec = max(0.0, min(audio_start_sec, audio_duration_sec))
+            audio_end_sec = max(audio_start_sec, min(audio_end_sec, audio_duration_sec))
+
         sample = {
             "start": audio_start_sec,
             "end": audio_end_sec,

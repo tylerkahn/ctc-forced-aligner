@@ -135,6 +135,7 @@ def cli():
     )
 
     audio_waveform = load_audio(args.audio_path, model.dtype, model.device)
+    audio_duration_sec = float(audio_waveform.size(0) / 16000.0)
     emissions, stride = generate_emissions(
         model, audio_waveform, args.window_size, args.context_size, args.batch_size
     )
@@ -155,7 +156,14 @@ def cli():
 
     spans = get_spans(tokens_starred, segments, blank_token)
 
-    results = postprocess_results(text_starred, spans, stride, scores, args.merge_threshold)
+    results = postprocess_results(
+        text_starred,
+        spans,
+        stride,
+        scores,
+        args.merge_threshold,
+        audio_duration_sec=audio_duration_sec,
+    )
 
     # write the results to a file
     with open(f"{os.path.splitext(args.audio_path)[0]}.txt", "w") as f:
