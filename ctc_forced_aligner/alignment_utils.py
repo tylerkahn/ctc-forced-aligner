@@ -186,9 +186,12 @@ def generate_emissions(
     emissions = torch.cat(
         [emissions, torch.zeros(emissions.size(0), 1).to(emissions.device)], dim=1
     )  # adding a star token dimension
+    # Keep stride as a precise float (milliseconds per frame).
+    # Rounding up here systematically inflates timestamps and can push
+    # aligned words past the true end of audio.
     stride = float(audio_waveform.size(0) * 1000 / emissions.size(0) / SAMPLING_FREQ)
 
-    return emissions, math.ceil(stride)
+    return emissions, stride
 
 
 def forced_align(
